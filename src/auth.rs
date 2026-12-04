@@ -310,7 +310,6 @@ fn device_login(
     let device_code = text("device_code");
     let user_code = text("user_code");
     let verification_uri = text("verification_uri");
-    let complete = text("verification_uri_complete");
     let mut interval = body.get("interval").and_then(Value::as_u64).unwrap_or(5);
     let expires_in = body
         .get("expires_in")
@@ -323,7 +322,7 @@ fn device_login(
         paint(output::BOLD, &verification_uri, color),
         paint(output::BOLD, &user_code, color),
     );
-    if can_open_browser() && !complete.is_empty() && open_browser(&complete) {
+    if can_open_browser() && !verification_uri.is_empty() && open_browser(&verification_uri) {
         eprintln!("Opened the dashboard in your browser.");
     }
     eprintln!("Waiting for approval… (Ctrl-C to cancel)");

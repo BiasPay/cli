@@ -4173,7 +4173,7 @@
          "price_data": {
           "anyOf": [
            {
-            "$ref": "LineItemPriceData"
+            "$ref": "InvoiceLineItemPriceData"
            },
            {
             "type": "null"
@@ -5023,7 +5023,7 @@
          "price_data": {
           "anyOf": [
            {
-            "$ref": "LineItemPriceData"
+            "$ref": "InvoiceLineItemPriceData"
            },
            {
             "type": "null"
@@ -15690,6 +15690,62 @@
     }
    },
    "additionalProperties": false
+  },
+  "InvoiceLineItemPriceData": {
+   "type": "object",
+   "properties": {
+    "product": {
+     "description": "The product to bill at a custom amount.",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "name": {
+     "description": "The name of a line item without a product.",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "description": {
+     "description": "A description shown to the customer with the line item.",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "unit_amount": {
+     "description": "The price per unit, in whole cents.",
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": -2147483648,
+       "maximum": 2147483647
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "unit_amount_decimal": {
+     "anyOf": [
+      {
+       "type": "string",
+       "description": "The price per unit when it has a fraction of a cent, as a decimal string of cents such as `\"0.35\"` for $0.0035."
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "additionalProperties": false,
+   "description": "A custom amount for a product, or a one-off name and amount."
   },
   "InvoiceStatus": {
    "type": "string",
