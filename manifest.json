@@ -7281,9 +7281,6 @@
       "amount": {
        "description": "The amount to refund, in cents.",
        "type": "integer"
-      },
-      "reason": {
-       "$ref": "RefundReason"
       }
      },
      "required": [
@@ -17465,6 +17462,80 @@
       }
      ]
     },
+    "risk_label": {
+     "description": "Filter by what the payment turned out to be.",
+     "anyOf": [
+      {
+       "$ref": "RiskLabelKind"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "eq": {
+         "$ref": "RiskLabelKind"
+        },
+        "not_eq": {
+         "$ref": "RiskLabelKind"
+        },
+        "in": {
+         "type": "array",
+         "items": {
+          "$ref": "RiskLabelKind"
+         }
+        },
+        "not_in": {
+         "type": "array",
+         "items": {
+          "$ref": "RiskLabelKind"
+         }
+        },
+        "exists": {
+         "type": "boolean"
+        }
+       },
+       "additionalProperties": false
+      },
+      {
+       "type": "object",
+       "properties": {
+        "or": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "eq": {
+            "$ref": "RiskLabelKind"
+           },
+           "not_eq": {
+            "$ref": "RiskLabelKind"
+           },
+           "in": {
+            "type": "array",
+            "items": {
+             "$ref": "RiskLabelKind"
+            }
+           },
+           "not_in": {
+            "type": "array",
+            "items": {
+             "$ref": "RiskLabelKind"
+            }
+           },
+           "exists": {
+            "type": "boolean"
+           }
+          },
+          "additionalProperties": false
+         }
+        }
+       },
+       "required": [
+        "or"
+       ],
+       "additionalProperties": false
+      }
+     ]
+    },
     "invoice": {
      "description": "Filter by the payment's invoice.",
      "anyOf": [
@@ -18635,13 +18706,25 @@
       }
      ],
      "description": "The fraud rule responsible for the decision."
+    },
+    "label": {
+     "anyOf": [
+      {
+       "$ref": "RiskLabelKind"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "What the payment turned out to be, once reviewed or disputed as fraud."
     }
    },
    "required": [
     "score",
     "level",
     "decision",
-    "rule"
+    "rule",
+    "label"
    ],
    "additionalProperties": false
   },
@@ -19598,16 +19681,6 @@
       "null"
      ]
     },
-    "reason": {
-     "anyOf": [
-      {
-       "$ref": "RefundReason"
-      },
-      {
-       "type": "null"
-      }
-     ]
-    },
     "payment": {
      "anyOf": [
       {
@@ -19630,7 +19703,6 @@
     "created_at",
     "amount",
     "failed_reason",
-    "reason",
     "payment",
     "status"
    ],
@@ -19941,15 +20013,6 @@
    },
    "additionalProperties": false
   },
-  "RefundReason": {
-   "type": "string",
-   "enum": [
-    "duplicate",
-    "fraudulent",
-    "requested_by_customer"
-   ],
-   "description": "Why the payment was refunded."
-  },
   "RefundStatus": {
    "type": "string",
    "enum": [
@@ -20161,6 +20224,14 @@
     }
    },
    "additionalProperties": false
+  },
+  "RiskLabelKind": {
+   "type": "string",
+   "enum": [
+    "fraud",
+    "legitimate"
+   ],
+   "description": "What the payment turned out to be."
   },
   "RiskLevel": {
    "type": "string",
