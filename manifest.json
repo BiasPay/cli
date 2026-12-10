@@ -6014,7 +6014,27 @@
      }
     }
    ],
-   "body": null,
+   "body": {
+    "content_type": "application/json",
+    "required": false,
+    "schema": {
+     "default": {},
+     "type": "object",
+     "properties": {
+      "amount": {
+       "description": "How much to capture.",
+       "type": "integer",
+       "minimum": 1
+      },
+      "final": {
+       "default": true,
+       "description": "Set to `false` to capture more later, for an order that ships in parts.",
+       "type": "boolean"
+      }
+     },
+     "additionalProperties": false
+    }
+   },
    "response": "json",
    "streamable": false,
    "idempotent": true,
@@ -6192,9 +6212,9 @@
         }
        ]
       },
-      "three_d_secure": {
-       "description": "3D Secure authentication for the cardholder.",
-       "$ref": "PaymentThreeDSecureRequest"
+      "payment_method_options": {
+       "description": "Options for the payment method's type.",
+       "$ref": "PaymentMethodOptions"
       },
       "return_url": {
        "description": "The URL the customer returns to after a `next_action` step finishes.",
@@ -7246,6 +7266,47 @@
     "id",
     "name",
     "active",
+    "created_at"
+   ]
+  },
+  {
+   "command": [
+    "refunds",
+    "cancel"
+   ],
+   "method": "POST",
+   "path": "/v1/refunds/{id}/cancel",
+   "description": "Cancel a pending card refund before it reaches the card, so no money moves",
+   "path_params": [
+    {
+     "name": "id",
+     "required": true,
+     "description": "The ID of the refund to cancel.",
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "query": [
+    {
+     "name": "expand",
+     "required": false,
+     "description": "Related objects to expand in the response.",
+     "schema": {
+      "$ref": "RefundExpand"
+     }
+    }
+   ],
+   "body": null,
+   "response": "json",
+   "streamable": false,
+   "idempotent": true,
+   "response_schema": "Refund",
+   "columns": [
+    "id",
+    "payment",
+    "amount",
+    "status",
     "created_at"
    ]
   },
@@ -9771,14 +9832,14 @@
      "minimum": 2000
     },
     "cvc": {
+     "description": "The card's security code.",
      "type": "string"
     }
    },
    "required": [
     "number",
     "exp_month",
-    "exp_year",
-    "cvc"
+    "exp_year"
    ],
    "additionalProperties": false,
    "description": "The payment method's card details."
@@ -14397,6 +14458,7 @@
     "refund.updated",
     "refund.succeeded",
     "refund.failed",
+    "refund.canceled",
     "file.created",
     "file.updated",
     "dispute.created",
@@ -18474,6 +18536,32 @@
    ],
    "additionalProperties": false
   },
+  "PaymentMethodOptions": {
+   "type": "object",
+   "properties": {
+    "card": {
+     "description": "Options for a card payment.",
+     "type": "object",
+     "properties": {
+      "channel": {
+       "description": "Where the customer gave you their card.",
+       "default": "online",
+       "type": "string",
+       "enum": [
+        "online",
+        "moto"
+       ]
+      },
+      "three_d_secure": {
+       "description": "3D Secure authentication for the cardholder.",
+       "$ref": "PaymentThreeDSecureRequest"
+      }
+     },
+     "additionalProperties": false
+    }
+   },
+   "additionalProperties": false
+  },
   "PaymentMethodUsBankAccountCreate": {
    "type": "object",
    "properties": {
@@ -18588,13 +18676,22 @@
           }
          ],
          "description": "The customer's verification by 3D Secure or a wallet."
+        },
+        "channel": {
+         "type": "string",
+         "enum": [
+          "online",
+          "moto"
+         ],
+         "description": "Where the customer gave you their card."
         }
        },
        "required": [
         "authorization_code",
         "acquirer_reference_number",
         "capture_before",
-        "authentication"
+        "authentication",
+        "channel"
        ],
        "additionalProperties": false
       },
@@ -20018,7 +20115,8 @@
    "enum": [
     "failed",
     "pending",
-    "succeeded"
+    "succeeded",
+    "canceled"
    ],
    "description": "The status of the refund."
   },
