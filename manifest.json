@@ -19733,6 +19733,32 @@
     "active": {
      "description": "Filter by whether the product is active.",
      "$ref": "BooleanFilter"
+    },
+    "source_store_domain": {
+     "description": "Filter by the domain of the store the product syncs from.",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "$ref": "StringFilter"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "or": {
+         "type": "array",
+         "items": {
+          "$ref": "StringFilter"
+         }
+        }
+       },
+       "required": [
+        "or"
+       ],
+       "additionalProperties": false
+      }
+     ]
     }
    },
    "additionalProperties": false
